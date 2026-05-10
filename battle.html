@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>FiveFore</title>
+
+<style>
+
+body{
+    font-family:Segoe UI;
+    background:#0f0f16;
+    color:white;
+    text-align:center;
+    margin:0;
+    padding:40px;
+}
+
+h1{font-size:42px}
+
+.cs-bg{
+    position:fixed;
+    inset:0;
+    background:radial-gradient(circle at top,#2a2a55 0%,#0f0f16 60%);
+    z-index:-1;
+}
+
+/* PROFILE */
+.top-bar{
+    position:fixed;
+    top:10px;
+    right:10px;
+}
+
+.profile-btn{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    background:#1b1b29;
+    border:2px solid #333;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+}
+
+/* BALANCE */
+#balance-box{
+    width:280px;
+    margin:20px auto;
+    padding:10px;
+    background:#1b1b29;
+    border-radius:10px;
+}
+
+/* BATTLE */
+.container{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    margin-top:30px;
+}
+
+.card{
+    width:420px;
+    background:#1b1b29;
+    padding:10px;
+    border-radius:12px;
+}
+
+/* ROULETTE */
+.window{
+    height:140px;
+    overflow:hidden;
+    background:#13131c;
+    position:relative;
+    border-radius:8px;
+}
+
+.line{
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:3px;
+    background:gold;
+    transform:translateX(-50%);
+    z-index:10;
+}
+
+.track{
+    display:flex;
+    width:99999px;
+    height:100%;
+    transition:transform 5s cubic-bezier(0.15,0.9,0.1,1);
+}
+
+.item{
+    width:130px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    margin-right:4px;
+    background:#1e1e2d;
+    font-size:12px;
+    border-bottom:4px solid gray;
+}
+
+/* COLORS */
+.c{color:#b0c3d9;border-color:#b0c3d9}
+.r{color:#4b69ff;border-color:#4b69ff}
+.e{color:#8847ff;border-color:#8847ff}
+.l{color:#eb4b4b;border-color:#eb4b4b}
+.k{color:gold;border-color:gold;background:linear-gradient(#3a2b00,#1e1e2d)}
+
+/* BUTTON */
+button{
+    margin-top:20px;
+    padding:15px 40px;
+    background:#ff4c4c;
+    border:none;
+    color:white;
+    cursor:pointer;
+    font-size:18px;
+}
+
+/* DONATE */
+.donate button{
+    display:block;
+    width:100%;
+    margin:5px 0;
+    background:#222;
+    border:1px solid #444;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="cs-bg"></div>
+
+<div class="top-bar">
+<div class="profile-btn">👤</div>
+</div>
+
+<h1>FIVEFORE</h1>
+
+<div id="balance-box">
+Баланс: <span id="balance">$500</span>
+</div>
+
+<div class="container">
+
+<div class="card">
+<div class="window">
+<div class="line"></div>
+<div class="track" id="t1"></div>
+</div>
+</div>
+
+<div class="card">
+<div class="window">
+<div class="line"></div>
+<div class="track" id="t2"></div>
+</div>
+</div>
+
+</div>
+
+<button onclick="start()">Открыть кейс ($77)</button>
+
+<h3>Донат</h3>
+
+<div class="donate">
+<button onclick="donate(100)">💰 100$ — задонатить за 100 грн</button>
+<button onclick="donate(300)">💰 300$ — задонатить за 300 грн</button>
+<button onclick="donate(1000)">💰 1000$ — задонатить за 900 грн</button>
+</div>
+
+<script>
+
+let balance = 500;
+
+const items = [
+{name:"Dragon Lore",price:2500,type:"l"},
+{name:"Karambit",price:1200,type:"k"},
+{name:"AK",price:300,type:"e"},
+{name:"M4",price:150,type:"r"},
+{name:"USP",price:80,type:"r"},
+{name:"P250",price:33,type:"c"},
+{name:"7777 DROP",price:7777,type:"l"}
+];
+
+const WIN = 40;
+const W = 134;
+
+function rand(){
+return items[Math.floor(Math.random()*items.length)];
+}
+
+function it(i){
+return `<div class="item ${i.type}">
+${i.name}<br>$${i.price}
+</div>`;
+}
+
+function track(win){
+let h="";
+for(let i=0;i<60;i++){
+h+=it(i==WIN?win:rand());
+}
+return h;
+}
+
+function reset(el){
+el.style.transition="none";
+el.style.transform="translateX(0)";
+el.offsetHeight;
+}
+
+function donate(v){
+balance += v;
+document.getElementById("balance").innerText="$"+balance;
+}
+
+function start(){
+
+if(balance < 77) return;
+
+balance -= 77;
+document.getElementById("balance").innerText="$"+balance;
+
+let p = rand();
+let b = rand();
+
+let t1 = document.getElementById("t1");
+let t2 = document.getElementById("t2");
+
+t1.innerHTML = track(p);
+t2.innerHTML = track(b);
+
+reset(t1);
+reset(t2);
+
+let pos = (WIN*W)-200+(W/2)+(Math.random()*100-50);
+
+setTimeout(()=>{
+
+t1.style.transition="transform 5s cubic-bezier(0.15,0.9,0.1,1)";
+t2.style.transition="transform 5s cubic-bezier(0.15,0.9,0.1,1)";
+
+t1.style.transform=`translateX(-${pos}px)`;
+t2.style.transform=`translateX(-${pos}px)`;
+
+},50);
+
+setTimeout(()=>{
+
+if(p.price > b.price){
+balance += p.price;
+document.getElementById("balance").innerText="$"+balance;
+}
+
+},5200);
+
+}
+
+</script>
+
+</body>
+</html>
